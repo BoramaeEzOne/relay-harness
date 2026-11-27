@@ -1,0 +1,17 @@
+{
+  "설명": "<프로젝트> 세션 설정. 경로 규칙의 /는 프로젝트 폴더 기준이다. 고칠 폴더와 테스트 명령만 허용한다.",
+  "setting_sources": [],
+  "allow": [
+    "Edit(/src/**)",
+    "Edit(/tests/**)",
+    "Bash(.venv/bin/python -m pytest *)"
+  ],
+  "background": false,
+  "auto_after_s": 180,
+  "roles": {
+    "build": {"tools": ["Read", "Grep", "Glob", "Edit", "Write", "Bash"], "skills": [], "max_turns": 150},
+    "review": {"tools": ["Read", "Grep", "Glob", "Bash"], "skills": [], "max_turns": 60}
+  },
+  "models": {"main": "opus", "build": "opus", "review": "opus"},
+  "effort": {"main": "max", "build": "medium", "review": "max"}
+}

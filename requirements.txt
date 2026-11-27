@@ -1,0 +1,5 @@
+# 칠판 MCP 서버는 mcp 1.x의 FastMCP를 쓴다. 2.x에는 mcp.server.fastmcp가 없다.
+# claude-agent-sdk는 mcp<3을 받으므로, 이 줄이 없으면 mcp 2.x가 깔릴 수 있다.
+# 시험한 버전: mcp 1.30.0, claude-agent-sdk 0.2.179(Claude Code CLI 2.1.319가 함께 깔린다), Python 3.11
+mcp<2
+claude-agent-sdk>=0.2.179,<0.3

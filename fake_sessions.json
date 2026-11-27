@@ -1,0 +1,102 @@
+{
+  "rotation": {
+    "설명": "교대: S1의 T3 build 단위 1 뒤 context가 61%로 오른다 → 감독이 drain.flag → 모두 멈춤 → 세션 handoff → 새 세션이 멈춘 T3를 2/3부터 잇고 finish",
+    "agents": {
+      "units": ["테스트 작성", "구현", "보고"],
+      "late_start": ["T2/review-3"],
+      "tasks": {"T2": {"rework": {"round": 1, "reviewer": "review-2", "reason": "빈 목록(0건) 경계값 테스트가 없다"}}}
+    },
+    "main": {"context": {"start": 8, "per_call": 1, "jumps": [{"session": 1, "at": "T3/build#1", "to": 61}]}}
+  },
+  "threshold": {
+    "설명": "문턱 바꾸기: context가 툴 호출·보고마다 2%씩 오른다. --threshold로 준 문턱에서 교대한다",
+    "agents": {"units": ["구현"]},
+    "main": {"context": {"start": 10, "per_call": 2}}
+  },
+  "crash": {
+    "설명": "세션이 handoff 없이 죽는다: S1의 T1 build 단위 1 뒤 → 감독이 잡힌 단위를 풀고 S1을 대신 닫은 뒤 새 세션을 연다",
+    "agents": {"units": ["테스트 작성", "구현", "보고"]},
+    "main": {"context": {"start": 8, "per_call": 1}, "crash": [{"session": 1, "at": "T1/build#1"}]}
+  },
+  "early_end": {
+    "설명": "메인이 턴을 일찍 끝낸다: S1 첫 턴이 툴 4번 뒤 끝난다 → 감독이 이어서 하라고 다시 보낸다",
+    "agents": {"units": ["구현"]},
+    "main": {"context": {"start": 8, "per_call": 1}, "early_end": [{"session": 1, "turn": 1, "after_calls": 4}]}
+  },
+  "question": {
+    "설명": "사람 질문: T1 build가 묻고 멈춘다 → 메인은 ask_human에서 턴을 끝낸다 → 감독이 이 터미널에서 묻고 답을 칠판에 적는다",
+    "agents": {
+      "units": ["구현"],
+      "tasks": {"T1": {"ask": {"round": 1, "question": "날짜 형식은 YYYY-MM-DD 하나만 받나?", "why": "accept에 형식 목록이 없다",
+                               "recommend": "YYYY-MM-DD 하나만 받는다"}}}
+    },
+    "main": {"context": {"start": 8, "per_call": 1}},
+    "answers": {"Q1": "YYYY-MM-DD 하나만 받는다"}
+  },
+  "hands": {
+    "설명": "사람이 직접 해야 끝나는 일: T1 build가 kind=hands로 부탁하고 멈춘다 → 감독은 시간을 재지 않고 엔터만으로는 넘어가지 않는다 → 사람이 한 뒤 답하면 이어 간다",
+    "agents": {
+      "units": ["구현"],
+      "tasks": {"T1": {"ask": {"round": 1, "kind": "hands", "question": "옛 파일 old/를 직접 지워 주시겠습니까?",
+                               "why": "build 세션의 rm이 권한에서 거절됐다", "recommend": "프로젝트 폴더에서 돌린다: rm -r old/"}}}
+    },
+    "main": {"context": {"start": 8, "per_call": 1}},
+    "answers": {"Q1": "지웠다"}
+  },
+  "vanish": {
+    "설명": "서브에이전트가 제출 없이 끝난다: T1/review-2가 단위를 잡기만 하고 끝난다 → 메인은 wait에서 턴을 끝낸다 → 감독이 풀고 다시 보낸다",
+    "agents": {"units": ["구현"], "vanish": ["T1/review-2"]},
+    "main": {"context": {"start": 8, "per_call": 1}}
+  },
+  "background": {
+    "설명": "서브에이전트를 백그라운드로 띄운 메인(SDK 기본 동작): 띄우자마자 턴을 끝낸다 → 감독은 단위를 풀지도 다시 보내지도 않고 보고로 열리는 다음 턴을 기다린다",
+    "agents": {"units": ["구현"]},
+    "main": {"context": {"start": 8, "per_call": 1}, "background": true}
+  },
+  "stop_hook": {
+    "설명": "(3단계) 메인 Stop 훅: early_end처럼 S1 첫 턴을 툴 4번 뒤 끝내려 한다 → 아직 dispatch라 Stop 훅이 막는다 → 메인이 이어서 하고 한 턴에 finish. 감독은 다시 보내지 않는다",
+    "agents": {"units": ["구현"]},
+    "main": {"context": {"start": 8, "per_call": 1}, "early_end": [{"session": 1, "turn": 1, "after_calls": 4}], "stop_hook": true}
+  },
+  "forget": {
+    "설명": "(3단계) SubagentStop 훅: T1/review-2가 판정을 제출하지 않고 멈추려 한다 → 훅이 막는다 → 그 이유대로 submit_verdict를 내고 멈춘다. 감독은 풀 단위가 없다",
+    "agents": {"units": ["구현"], "forget": ["T1/review-2"]},
+    "main": {"context": {"start": 8, "per_call": 1}, "stop_hook": true}
+  },
+  "wait_loop": {
+    "설명": "(4단계) wait만 되풀이하는 메인: T1/review-2가 제출 없이 끝난 뒤 메인이 턴을 끝내지 않고 next_action(wait)만 부른다 → 감독이 칠판 그대로 툴 결과 8번 뒤 턴을 끊고, 남은 단위를 풀어 다시 보낸다",
+    "agents": {"units": ["구현"], "vanish": ["T1/review-2"]},
+    "main": {"context": {"start": 8, "per_call": 0.5}, "loop_on_wait": true}
+  },
+  "hang": {
+    "설명": "(4단계) 끝나지 않는 서브에이전트: T1/build가 단위를 잡은 뒤 아무것도 보내지 않는다 → 감독이 --quiet 초 뒤 턴을 끊고, 풀어서 다시 보낸다 (데모는 --quiet 2로)",
+    "agents": {"units": ["구현"], "hang": ["T1/build"]},
+    "main": {"context": {"start": 8, "per_call": 1}}
+  },
+  "background_hang": {
+    "설명": "(4단계) 끝 상태가 오지 않는 백그라운드 작업: 메인이 백그라운드로 띄운 T1/build가 아무것도 보내지 않는다 → 감독이 --quiet 초 뒤 세션을 버리고, 단위를 풀고 새 세션을 연다 (데모는 --quiet 2로)",
+    "agents": {"units": ["구현"], "hang": ["T1/build"]},
+    "main": {"context": {"start": 8, "per_call": 1}, "background": true}
+  },
+  "roles": {
+    "설명": "(4단계) 역할 나누기: rotation 대본에 역할 나누기를 켠다. 메인이 일 툴(Read)을, T1/build가 메인 툴(next_action)을, T1/review-1이 Edit를 써 보고 모두 거절된다. 교대 결과는 rotation과 같다",
+    "roles": {"build": {"tools": ["Edit", "Bash"], "skills": []}, "review": {"tools": ["Read", "Bash"], "skills": []}},
+    "agents": {
+      "units": ["테스트 작성", "구현", "보고"],
+      "late_start": ["T2/review-3"],
+      "stray": ["T2/review-3"],
+      "trespass": ["T1/build", "T1/review-1"],
+      "tasks": {"T2": {"rework": {"round": 1, "reviewer": "review-2", "reason": "빈 목록(0건) 경계값 테스트가 없다"}}}
+    },
+    "main": {"context": {"start": 8, "per_call": 1, "jumps": [{"session": 1, "at": "T3/build#1", "to": 61}]},
+             "stop_hook": true, "greedy": true}
+  },
+  "usage_limit": {
+    "설명": "(4단계) 사용 한도: S1의 턴 1(툴 3번 뒤)·2·3이 이어서 구독 사용 한도에 걸린다(턴 1·2는 풀리는 시각이 3초 뒤, 턴 3은 메시지의 'resets 7:10pm'만 있다) → 감독이 턴마다 풀릴 때까지 기다렸다가 이어서 하라고 다시 보내고 finish. 기다린 턴은 칠판이 그대로인 턴으로 세지 않는다",
+    "agents": {"units": ["구현"]},
+    "main": {"context": {"start": 8, "per_call": 1},
+             "usage_limit": [{"session": 1, "turn": 1, "after_calls": 3, "resets_in": 3},
+                             {"session": 1, "turn": 2, "resets_in": 3},
+                             {"session": 1, "turn": 3, "text": "You've hit your 5-hour limit · resets 7:10pm (Asia/Seoul)"}]}
+  }
+}

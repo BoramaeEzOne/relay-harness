@@ -1,0 +1,45 @@
+{
+  "config": {
+    "reviewers": ["review-1", "review-2", "review-3"],
+    "max_rounds": 3,
+    "max_parallel_builds": 1,
+    "line_max": 200
+  },
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "날짜 파서",
+      "goal": "'YYYY-MM-DD' 글자를 date로 바꾸는 parse_date()를 만든다",
+      "accept": ["형식이 틀리면 ValueError", "테스트 3개가 통과한다"],
+      "depends_on": []
+    },
+    {
+      "id": "T2",
+      "title": "날짜별 건수",
+      "goal": "행 목록에서 날짜별 건수를 세는 count_by_date()를 만든다",
+      "accept": ["빈 목록이면 빈 dict", "T1의 parse_date()를 쓴다"],
+      "depends_on": ["T1"]
+    },
+    {
+      "id": "T3",
+      "title": "한 줄 요약",
+      "goal": "날짜별 건수를 '총 N건, 가장 많은 날 D(M건)' 한 줄로 낸다",
+      "accept": ["건수가 같으면 이른 날짜", "출력은 한 줄"],
+      "depends_on": ["T1"]
+    }
+  ],
+  "fake": {
+    "시험": {
+      "T1": "평소 흐름 — build → review 3개 → 합치기 → done",
+      "T2": "rework — r1에서 review-2가 rework를 내면 r2 지시서에 이유가 실리는지",
+      "T3": "교대 — build 단위 1 뒤 교대 표시가 켜지면 paused handoff를 남기고, 새 세션이 단위 2부터 잇는지",
+      "late_start": "교대 — T3 build와 같이 보낸 T2/review-3이 교대 표시가 켜진 뒤에야 떠서 거절되는지"
+    },
+    "units": ["테스트 작성", "구현", "보고"],
+    "late_start": ["T2/review-3"],
+    "tasks": {
+      "T2": {"rework": {"round": 1, "reviewer": "review-2", "reason": "빈 목록(0건) 경계값 테스트가 없다"}},
+      "T3": {"drain_after_unit": 1}
+    }
+  }
+}

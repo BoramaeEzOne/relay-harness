@@ -1,0 +1,25 @@
+{
+  "설명": "<프로젝트> 일 목록. 일 하나 = 한 번에 끝나는 변경 하나. 설계 문서: docs/design.md",
+  "config": {"reviewers": ["review-1"], "max_rounds": 3, "max_parallel_builds": 1, "line_max": 200},
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "가장 얇은 길 — 실제 입력 하나로 끝까지",
+      "goal": "<설계 문서의 결정을 그대로 적는다: 입력 → 처리 → 출력. 실제 입력 예시 tests/fixtures/<파일>, 기대 출력 <모양>>",
+      "accept": [
+        "<입력 예시>를 넣으면 <기대 출력>이 나온다는 테스트가 있다",
+        ".venv/bin/python -m pytest tests 가 모두 통과한다"
+      ],
+      "refs": ["docs/design.md"],
+      "depends_on": []
+    },
+    {
+      "id": "t2",
+      "title": "<다음 일>",
+      "goal": "<설계 문서의 다음 결정>",
+      "accept": ["<테스트로 확인할 것>"],
+      "refs": ["docs/design.md"],
+      "depends_on": ["t1"]
+    }
+  ]
+}

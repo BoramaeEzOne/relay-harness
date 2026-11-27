@@ -1,0 +1,7 @@
+.venv/
+runs/
+__pycache__/
+*.pyc
+.DS_Store
+# 이 컴퓨터의 경로 · snowPrj 실행 기록 · 개인 메모가 들어 있어 올리지 않는다
+NOTES.md
